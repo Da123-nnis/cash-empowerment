@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
@@ -8,13 +9,16 @@ function AdminLogin() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [resetLoading, setResetLoading] = useState(false);
   const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
 
   const handleLogin = async (event) => {
     event.preventDefault();
 
     setLoading(true);
     setError("");
+    setMessage("");
 
     const { error } = await supabase.auth.signInWithPassword({
       email,
@@ -29,6 +33,35 @@ function AdminLogin() {
 
     setLoading(false);
     navigate("/admin");
+  };
+
+  const handleForgotPassword = async () => {
+    setError("");
+    setMessage("");
+
+    if (!email.trim()) {
+      setError("Enter your administrator email first.");
+      return;
+    }
+
+    setResetLoading(true);
+
+    const { error } = await supabase.auth.resetPasswordForEmail(
+      email.trim(),
+      {
+        redirectTo:
+          "https://cash-empowerment.vercel.app/admin/reset-password",
+      }
+    );
+
+    setResetLoading(false);
+
+    if (error) {
+      setError(error.message);
+      return;
+    }
+
+    setMessage("Password recovery email sent. Check your inbox.");
   };
 
   return (
@@ -47,9 +80,7 @@ function AdminLogin() {
         </p>
 
         <form onSubmit={handleLogin}>
-          <label htmlFor="admin-email">
-            Email
-          </label>
+          <label htmlFor="admin-email">Email</label>
 
           <input
             id="admin-email"
@@ -60,9 +91,7 @@ function AdminLogin() {
             required
           />
 
-          <label htmlFor="admin-password">
-            Password
-          </label>
+          <label htmlFor="admin-password">Password</label>
 
           <input
             id="admin-password"
@@ -74,19 +103,36 @@ function AdminLogin() {
           />
 
           {error && (
-            <div className="admin-login-error">
-              {error}
-            </div>
+            <div className="admin-login-error">{error}</div>
+          )}
+
+          {message && (
+            <p role="status">{message}</p>
           )}
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || resetLoading}
             className="admin-login-button"
           >
             {loading ? "Signing in..." : "Sign In →"}
           </button>
         </form>
+
+        <button
+          type="button"
+          onClick={handleForgotPassword}
+          disabled={resetLoading}
+          className="activity-link"
+          style={{
+            marginTop: "18px",
+            background: "none",
+            border: "none",
+            cursor: "pointer",
+          }}
+        >
+          {resetLoading ? "Sending..." : "Forgot Password?"}
+        </button>
 
         <p className="admin-login-footer">
           Cash Empowerment Association

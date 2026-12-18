@@ -28,6 +28,7 @@ import EditEvent from "./admin/EditEvent";
 import GalleryManager from "./admin/GalleryManager";
 import AddGalleryItem from "./admin/AddGalleryItem";
 import { supabase } from "./lib/supabase";
+import ResetPassword from "./admin/ResetPassword";
 
 function HomeActivities() {
   const [activities, setActivities] = useState([]);
@@ -920,6 +921,10 @@ function App() {
           <Route path="/donate" element={<Donate />} />
 
           <Route path="/admin/login" element={<AdminLogin />} />
+          <Route
+  path="/admin/reset-password"
+  element={<ResetPassword />}
+/>
 
           <Route
             path="/admin"
