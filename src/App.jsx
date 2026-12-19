@@ -816,13 +816,18 @@ function Home() {
         </div>
       </section>
 
+  
       {/* =========================================================
           FOOTER
       ========================================================= */}
       <footer className="cash-footer">
         <div className="cash-shell cash-footer-grid">
+
           <div className="cash-footer-brand">
-            <img src="/logo/cash-logo.png" alt="Cash Empowerment Association" />
+            <img
+              src="/logo/cash-logo.png"
+              alt="Cash Empowerment Association"
+            />
             <p>
               Empowering people, supporting communities, and building better
               futures.
@@ -853,7 +858,10 @@ function Home() {
             <span className="cash-footer-muted">
               Cash Empowerment Association
             </span>
+
+            <Link to="/admin/login">Admin Login →</Link>
           </div>
+
         </div>
 
         <div className="cash-shell cash-footer-bottom">
@@ -863,6 +871,7 @@ function Home() {
           <span>NKABOM NA 3YƐ</span>
         </div>
       </footer>
+
     </main>
   );
 }
