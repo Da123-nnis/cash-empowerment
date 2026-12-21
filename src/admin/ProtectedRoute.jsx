@@ -1,33 +1,60 @@
+
 import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 
 function ProtectedRoute({ children }) {
-  const [session, setSession] = useState(null);
+  const [authorized, setAuthorized] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [loggedOut, setLoggedOut] = useState(false);
 
   useEffect(() => {
     let mounted = true;
 
-    const getSession = async () => {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
+    const checkAdmin = async (session) => {
+      if (!session) {
+        if (mounted) {
+          setLoggedOut(true);
+          setAuthorized(false);
+          setLoading(false);
+        }
+        return;
+      }
 
       if (mounted) {
-        setSession(session);
+        setLoading(true);
+        setLoggedOut(false);
+      }
+
+      const { data, error } = await supabase
+        .from("admins")
+        .select("id")
+        .eq("id", session.user.id)
+        .maybeSingle();
+
+      if (mounted) {
+        setAuthorized(!error && !!data);
         setLoading(false);
       }
     };
 
-    getSession();
+    const initialize = async () => {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      await checkAdmin(session);
+    };
+
+    initialize();
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, currentSession) => {
-      setSession(currentSession);
-      setLoading(false);
-    });
+    } = supabase.auth.onAuthStateChange(
+      (_event, session) => {
+        checkAdmin(session);
+      }
+    );
 
     return () => {
       mounted = false;
@@ -44,8 +71,19 @@ function ProtectedRoute({ children }) {
     );
   }
 
-  if (!session) {
+  if (loggedOut) {
     return <Navigate to="/admin/login" replace />;
+  }
+
+  if (!authorized) {
+    return (
+      <div className="admin-loading">
+        <h2>Access Denied</h2>
+        <p>
+          This account is not authorized to access administration.
+        </p>
+      </div>
+    );
   }
 
   return children;
