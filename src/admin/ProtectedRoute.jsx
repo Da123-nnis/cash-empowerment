@@ -7,6 +7,7 @@ function ProtectedRoute({ children }) {
   const [authorized, setAuthorized] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loggedOut, setLoggedOut] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
     let mounted = true;
@@ -24,6 +25,7 @@ function ProtectedRoute({ children }) {
       if (mounted) {
         setLoading(true);
         setLoggedOut(false);
+        setErrorMessage("");
       }
 
       const { data, error } = await supabase
@@ -32,16 +34,36 @@ function ProtectedRoute({ children }) {
         .eq("id", session.user.id)
         .maybeSingle();
 
-      if (mounted) {
-        setAuthorized(!error && !!data);
-        setLoading(false);
+      if (!mounted) return;
+
+      if (error) {
+        console.error("Admin authorization error:", error);
+        setErrorMessage(error.message);
+        setAuthorized(false);
+      } else if (!data) {
+        setErrorMessage(
+          `No administrator record found for: ${session.user.email}`
+        );
+        setAuthorized(false);
+      } else {
+        setAuthorized(true);
+        setErrorMessage("");
       }
+
+      setLoading(false);
     };
 
     const initialize = async () => {
       const {
         data: { session },
+        error,
       } = await supabase.auth.getSession();
+
+      if (error) {
+        setErrorMessage(error.message);
+        setLoading(false);
+        return;
+      }
 
       await checkAdmin(session);
     };
@@ -80,7 +102,8 @@ function ProtectedRoute({ children }) {
       <div className="admin-loading">
         <h2>Access Denied</h2>
         <p>
-          This account is not authorized to access administration.
+          {errorMessage ||
+            "This account is not authorized to access administration."}
         </p>
       </div>
     );
