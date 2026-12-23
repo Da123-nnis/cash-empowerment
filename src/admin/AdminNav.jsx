@@ -71,6 +71,18 @@ function AdminNav() {
             <span>04</span>
             Gallery
           </Link>
+
+          <Link
+            to="/admin/videos"
+            className={
+              isActive("/admin/videos")
+                ? "admin-nav-link active"
+                : "admin-nav-link"
+            }
+          >
+            <span>05</span>
+            Videos
+          </Link>
         </nav>
       </div>
 

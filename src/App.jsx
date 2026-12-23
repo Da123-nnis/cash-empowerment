@@ -12,6 +12,7 @@ import About from "./pages/About";
 import OurWork from "./pages/OurWork";
 import Activities from "./pages/Activities";
 import Gallery from "./pages/Gallery";
+import Videos from "./pages/Videos";
 import GetInvolved from "./pages/GetInvolved";
 import Contact from "./pages/Contact";
 import Donate from "./pages/Donate";
@@ -27,6 +28,8 @@ import AddEvent from "./admin/AddEvent";
 import EditEvent from "./admin/EditEvent";
 import GalleryManager from "./admin/GalleryManager";
 import AddGalleryItem from "./admin/AddGalleryItem";
+import VideosManager from "./admin/VideosManager";
+import AddVideo from "./admin/AddVideo";
 import { supabase } from "./lib/supabase";
 import ResetPassword from "./admin/ResetPassword";
 
@@ -925,6 +928,7 @@ function App() {
           <Route path="/our-work" element={<OurWork />} />
           <Route path="/activities" element={<Activities />} />
           <Route path="/gallery" element={<Gallery />} />
+          <Route path="/videos" element={<Videos />} />
           <Route path="/get-involved" element={<GetInvolved />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/donate" element={<Donate />} />
@@ -1000,6 +1004,27 @@ function App() {
               </ProtectedRoute>
             }
           />
+          <Route
+  path="/admin/videos"
+  element={
+    <ProtectedRoute>
+      <AdminLayout>
+        <VideosManager />
+      </AdminLayout>
+    </ProtectedRoute>
+  }
+/>
+
+<Route
+  path="/admin/videos/new"
+  element={
+    <ProtectedRoute>
+      <AdminLayout>
+        <AddVideo />
+      </AdminLayout>
+    </ProtectedRoute>
+  }
+/>
 
           <Route
             path="/admin/activities"

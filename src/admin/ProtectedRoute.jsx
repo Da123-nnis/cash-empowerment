@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
@@ -12,75 +11,56 @@ function ProtectedRoute({ children }) {
   useEffect(() => {
     let mounted = true;
 
-    const checkAdmin = async (session) => {
-      if (!session) {
+    const checkAdmin = async () => {
+      try {
+        const {
+          data: { session },
+          error: sessionError,
+        } = await supabase.auth.getSession();
+
+        if (sessionError) throw sessionError;
+
+        if (!session) {
+          if (mounted) {
+            setLoggedOut(true);
+            setLoading(false);
+          }
+          return;
+        }
+
+        const { data, error } = await supabase
+          .from("admins")
+          .select("id")
+          .eq("id", session.user.id)
+          .maybeSingle();
+
+        if (error) throw error;
+
+        if (!mounted) return;
+
+        if (data) {
+          setAuthorized(true);
+        } else {
+          setErrorMessage(
+            `No administrator record found for: ${session.user.email}`
+          );
+        }
+
+        setLoading(false);
+      } catch (error) {
+        console.error("Admin authorization error:", error);
+
         if (mounted) {
-          setLoggedOut(true);
-          setAuthorized(false);
+          setErrorMessage(error.message);
           setLoading(false);
         }
-        return;
       }
-
-      if (mounted) {
-        setLoading(true);
-        setLoggedOut(false);
-        setErrorMessage("");
-      }
-
-      const { data, error } = await supabase
-        .from("admins")
-        .select("id")
-        .eq("id", session.user.id)
-        .maybeSingle();
-
-      if (!mounted) return;
-
-      if (error) {
-        console.error("Admin authorization error:", error);
-        setErrorMessage(error.message);
-        setAuthorized(false);
-      } else if (!data) {
-        setErrorMessage(
-          `No administrator record found for: ${session.user.email}`
-        );
-        setAuthorized(false);
-      } else {
-        setAuthorized(true);
-        setErrorMessage("");
-      }
-
-      setLoading(false);
     };
 
-    const initialize = async () => {
-      const {
-        data: { session },
-        error,
-      } = await supabase.auth.getSession();
-
-      if (error) {
-        setErrorMessage(error.message);
-        setLoading(false);
-        return;
-      }
-
-      await checkAdmin(session);
-    };
-
-    initialize();
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
-        checkAdmin(session);
-      }
-    );
+    checkAdmin();
 
     return () => {
       mounted = false;
-      subscription.unsubscribe();
     };
   }, []);
 

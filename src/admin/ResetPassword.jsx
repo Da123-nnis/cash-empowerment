@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 
@@ -9,14 +9,68 @@ function ResetPassword() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [checking, setChecking] = useState(true);
+  const [sessionReady, setSessionReady] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    let mounted = true;
+
+    const checkSession = async () => {
+      const {
+        data: { session },
+        error: sessionError,
+      } = await supabase.auth.getSession();
+
+      if (!mounted) return;
+
+      if (sessionError || !session) {
+        setError(
+          "Your recovery session is missing or expired. Please request a new password-reset email."
+        );
+        setSessionReady(false);
+      } else {
+        setSessionReady(true);
+        setError("");
+      }
+
+      setChecking(false);
+    };
+
+    checkSession();
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!mounted) return;
+
+      if (
+        event === "PASSWORD_RECOVERY" ||
+        event === "SIGNED_IN"
+      ) {
+        setSessionReady(!!session);
+        setError("");
+        setChecking(false);
+      }
+    });
+
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
+  }, []);
 
   const handleReset = async (event) => {
     event.preventDefault();
 
     setError("");
     setMessage("");
+
+    if (!sessionReady) {
+      setError("Your recovery session is missing. Request a new recovery email.");
+      return;
+    }
 
     if (password.length < 8) {
       setError("Your password must contain at least 8 characters.");
@@ -47,6 +101,16 @@ function ResetPassword() {
     }, 2000);
   };
 
+  if (checking) {
+    return (
+      <main className="admin-login-page">
+        <div className="admin-login-card">
+          <p>Verifying your recovery link...</p>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main className="admin-login-page">
       <div className="admin-login-card">
@@ -62,45 +126,51 @@ function ResetPassword() {
           Choose a new password for your administrator account.
         </p>
 
-        <form onSubmit={handleReset}>
-          <label htmlFor="new-password">New Password</label>
+        {sessionReady ? (
+          <form onSubmit={handleReset}>
+            <label htmlFor="new-password">New Password</label>
 
-          <input
-            id="new-password"
-            type="password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            placeholder="At least 8 characters"
-            required
-          />
+            <input
+              id="new-password"
+              type="password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              placeholder="At least 8 characters"
+              required
+            />
 
-          <label htmlFor="confirm-password">Confirm Password</label>
+            <label htmlFor="confirm-password">
+              Confirm Password
+            </label>
 
-          <input
-            id="confirm-password"
-            type="password"
-            value={confirmPassword}
-            onChange={(event) => setConfirmPassword(event.target.value)}
-            placeholder="Enter password again"
-            required
-          />
+            <input
+              id="confirm-password"
+              type="password"
+              value={confirmPassword}
+              onChange={(event) => setConfirmPassword(event.target.value)}
+              placeholder="Enter password again"
+              required
+            />
 
-          {error && (
-            <div className="admin-login-error">{error}</div>
-          )}
+            {error && (
+              <div className="admin-login-error">{error}</div>
+            )}
 
-          {message && (
-            <p role="status">{message}</p>
-          )}
+            {message && <p role="status">{message}</p>}
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="admin-login-button"
-          >
-            {loading ? "Updating..." : "Update Password →"}
-          </button>
-        </form>
+            <button
+              type="submit"
+              disabled={loading}
+              className="admin-login-button"
+            >
+              {loading ? "Updating..." : "Update Password →"}
+            </button>
+          </form>
+        ) : (
+          <div className="admin-login-error">
+            {error}
+          </div>
+        )}
 
         <p className="admin-login-footer">
           Cash Empowerment Association

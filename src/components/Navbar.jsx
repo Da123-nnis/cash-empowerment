@@ -64,6 +64,12 @@ function Navbar({ darkMode, toggleDarkMode }) {
           >
             Gallery
           </NavLink>
+                    <NavLink
+            to="/videos"
+            className={navClass}
+          >
+            Videos
+          </NavLink>
 
           <NavLink
             to="/get-involved"
