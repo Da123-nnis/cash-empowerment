@@ -838,13 +838,16 @@ function Home() {
             <strong>NKABOM NA 3YƐ</strong>
           </div>
 
-          <div className="cash-footer-column">
-            <span>EXPLORE</span>
-            <Link to="/">Home</Link>
-            <Link to="/about">About</Link>
-            <Link to="/our-work">Our Work</Link>
-            <Link to="/activities">Activities</Link>
-          </div>
+       
+<div className="cash-footer-column">
+  <span>EXPLORE</span>
+  <Link to="/">Home</Link>
+  <Link to="/about">About</Link>
+  <Link to="/our-work">Our Work</Link>
+  <Link to="/activities">Activities</Link>
+  <Link to="/gallery">Gallery</Link>
+  <Link to="/videos">Videos</Link>
+</div>
 
           <div className="cash-footer-column">
             <span>GET INVOLVED</span>
